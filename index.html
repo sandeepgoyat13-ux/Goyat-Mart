@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goyat General Store | Dev Nagar</title>
+<style>
+:root{--green:#176b43;--light:#eef8f1;--ink:#18231d;--muted:#64736a}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#f5f7f5;color:var(--ink)}
+header{background:linear-gradient(135deg,#145b39,#238653);color:white;padding:25px 18px 22px;text-align:center}
+header h1{margin:0;font-size:26px}header p{margin:8px 0 0}
+.pill{display:inline-block;background:#e7f7ec;color:#145b39;border-radius:30px;padding:7px 13px;font-weight:bold;font-size:13px;margin-top:12px}
+main{max-width:760px;margin:18px auto;padding:0 14px}
+.notice{background:white;border-radius:14px;padding:14px;box-shadow:0 2px 10px #152b1b0d;margin-bottom:14px;line-height:1.55}
+h2{font-size:19px;margin:20px 2px 10px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product{background:white;border-radius:13px;padding:13px;box-shadow:0 2px 10px #152b1b0d}
+.product strong{display:block;margin-bottom:8px}.price{color:var(--green);font-weight:bold;font-size:15px;min-height:38px}
+.controls{display:flex;gap:7px;align-items:center;margin-top:9px}
+select,input{min-width:0;padding:9px;border:1px solid #ccd8cf;border-radius:8px;background:white;font-size:14px}
+select{flex:1}.qty{width:60px}
+button{border:0;border-radius:9px;background:var(--green);color:white;padding:10px 12px;font-weight:bold;cursor:pointer}
+.add{width:100%;margin-top:9px}
+.cart{background:white;border-radius:14px;padding:15px;margin:16px 0;box-shadow:0 2px 10px #152b1b0d}
+.cartrow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #edf0ed;font-size:14px}
+.cartrow button{padding:4px 8px;background:#a33}
+.total{display:flex;justify-content:space-between;margin-top:12px;font-weight:bold}
+.order{width:100%;font-size:16px;padding:14px;margin-top:12px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+@media(max-width:390px){.products{grid-template-columns:1fr}header h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>GOYAT GENERAL STORE</h1>
+  <p>आपकी अपनी किराना दुकान · Dev Nagar</p>
+  <span class="pill">घर तक डिलीवरी उपलब्ध</span>
+</header>
+<main>
+  <div class="notice">
+    <b>ऑर्डर कैसे करें?</b><br>
+    सामान चुनें, मात्रा डालें और WhatsApp पर ऑर्डर भेजें।<br>
+    <b>डिलीवरी चार्ज: ₹20</b> · <b>पेमेंट: सिर्फ कैश (डिलीवरी पर)</b>
+  </div>
+  <h2>सामान की सूची</h2>
+  <div class="products" id="products"></div>
+  <section class="cart">
+    <h2 style="margin-top:0">आपका ऑर्डर</h2>
+    <div id="cart"><p class="small">अभी कोई सामान नहीं चुना गया है।</p></div>
+    <div class="total"><span>सामान का कुल</span><span id="subtotal">₹0</span></div>
+    <div class="total"><span>डिलीवरी</span><span id="delivery">₹20</span></div>
+    <div class="total" style="font-size:18px;color:#176b43"><span>कुल देय (कैश)</span><span id="grand">₹20</span></div>
+    <button class="order" onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button>
+    <p class="small">ऑर्डर भेजने के बाद दुकान से पुष्टि का इंतज़ार करें। उपलब्धता और अंतिम कीमत की पुष्टि फोन पर होगी।</p>
+  </section>
+  <div class="notice">
+    <b>संपर्क:</b> 9728038082<br>
+    <span class="small">सेवा क्षेत्र: Dev Nagar · भुगतान केवल कैश में।</span>
+  </div>
+</main>
+<footer>Goyat General Store · धन्यवाद!</footer>
+<script>
+const catalog = [
+ {name:"आटा", options:[["₹320",320]]},
+ {name:"चावल", options:[["₹50",50],["₹60",60],["₹70",70],["₹80",80],["₹100",100]]},
+ {name:"दाल", options:[["₹100",100],["₹120",120]]},
+ {name:"तेल", options:[["₹190",190]]},
+ {name:"चीनी", options:[["₹62",62]]},
+ {name:"साबुन", options:[["₹10",10],["₹25",25],["₹50",50]]},
+ {name:"सर्फ", options:[["₹60",60],["₹85",85],["₹120",120],["₹140",140]]}
+];
+const cart = [];
+const rupee = n => "₹"+n;
+function renderProducts(){
+ const root=document.getElementById("products");
+ root.innerHTML=catalog.map((p,i)=>`<div class="product">
+ <strong>${p.name}</strong>
+ <div class="price">रेट: ${p.options.map(o=>o[0]).join(" / ")}</div>
+ <div class="controls"><select id="opt${i}">${p.options.map((o,j)=>`<option value="${j}">${o[0]}</option>`).join("")}</select><input class="qty" id="qty${i}" type="number" min="1" value="1" aria-label="मात्रा"></div>
+ <button class="add" onclick="addItem(${i})">कार्ट में जोड़ें</button></div>`).join("");
+}
+function addItem(i){
+ const p=catalog[i], j=Number(document.getElementById("opt"+i).value), qty=Math.max(1,parseInt(document.getElementById("qty"+i).value)||1), o=p.options[j];
+ const key=p.name+"|"+o[0], found=cart.find(x=>x.key===key);
+ if(found) found.qty+=qty; else cart.push({key,name:p.name,price:o[1],label:o[0],qty});
+ renderCart();
+}
+function removeItem(i){cart.splice(i,1);renderCart()}
+function renderCart(){
+ const root=document.getElementById("cart");
+ if(!cart.length){root.innerHTML='<p class="small">अभी कोई सामान नहीं चुना गया है।</p>'}
+ else root.innerHTML=cart.map((x,i)=>`<div class="cartrow"><span>${x.name} (${x.label}) × ${x.qty}<br><b>${rupee(x.price*x.qty)}</b></span><button onclick="removeItem(${i})">हटाएँ</button></div>`).join("");
+ const sum=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ document.getElementById("subtotal").textContent=rupee(sum);
+ document.getElementById("delivery").textContent=rupee(20);
+ document.getElementById("grand").textContent=rupee(sum+20);
+}
+function sendOrder(){
+ if(!cart.length){alert("पहले सामान चुनें।");return}
+ const sum=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ let msg="नमस्ते Goyat General Store! मुझे यह सामान ऑर्डर करना है:%0A";
+ cart.forEach((x,i)=>{msg+=`${i+1}. ${x.name} (${x.label}) × ${x.qty} = ${rupee(x.price*x.qty)}%0A`});
+ msg+=`%0Aसामान का कुल: ${rupee(sum)}%0Aडिलीवरी: ₹20%0Aकुल: ${rupee(sum+20)}%0Aपेमेंट: केवल कैश, डिलीवरी पर।%0Aएरिया: Dev Nagar`;
+ window.open("https://wa.me/919728038082?text="+encodeURIComponent(decodeURIComponent(msg)),"_blank");
+}
+renderProducts();renderCart();
+</script>
+</body>
+</html>
